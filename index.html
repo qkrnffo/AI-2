@@ -1,0 +1,134 @@
+import React, { useState } from "react";
+import { Card, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { motion } from "framer-motion";
+
+export default function LoveStyleQuizV2() {
+  const questions = [
+    {
+      q: "첫 만남에서 가장 신경 쓰는 포인트는?",
+      options: [
+        { text: "말투나 대화 템포", value: "소통형" },
+        { text: "분위기나 감정 흐름", value: "감성형" },
+        { text: "상대의 행동이나 배려", value: "관찰형" },
+        { text: "취향이나 관심사", value: "케미형" }
+      ]
+    },
+    {
+      q: "연애할 때 가장 행복함을 느끼는 순간은?",
+      options: [
+        { text: "대화를 깊게 나눌 때", value: "소통형" },
+        { text: "감정이 통할 때", value: "감성형" },
+        { text: "상대의 세심함이 느껴질 때", value: "관찰형" },
+        { text: "취향을 공유할 때", value: "케미형" }
+      ]
+    },
+    {
+      q: "데이트를 계획한다면 어떤 스타일?",
+      options: [
+        { text: "대화 중심의 카페 데이트", value: "소통형" },
+        { text: "감성 만땅 산책/드라이브", value: "감성형" },
+        { text: "편안하게 즐길 수 있는 활동", value: "관찰형" },
+        { text: "새로운 취향을 탐험하는 데이트", value: "케미형" }
+      ]
+    },
+    {
+      q: "갈등이 생기면 어떤 방식이 편하신가요?",
+      options: [
+        { text: "대화로 빠르게 해결", value: "소통형" },
+        { text: "감정 먼저 가라앉히기", value: "감성형" },
+        { text: "상대의 입장 분석 후 이야기", value: "관찰형" },
+        { text: "적당한 시간 후 자연스럽게 풀기", value: "케미형" }
+      ]
+    },
+    {
+      q: "당신이 연인에게 바라는 점은?",
+      options: [
+        { text: "솔직한 소통", value: "소통형" },
+        { text: "따뜻한 공감", value: "감성형" },
+        { text: "섬세한 배려", value: "관찰형" },
+        { text: "취향과 케미 맞음", value: "케미형" }
+      ]
+    }
+  ];
+
+  const descriptions = {
+    소통형: "대화를 통해 가까워지고 마음을 나누는 것을 가장 중요하게 생각하시는 스타일입니다.",
+    감성형: "감정의 흐름과 분위기를 중시하며 깊은 감정 교류를 원하는 감성적인 스타일이세요.",
+    관찰형: "상대의 행동과 디테일을 중요하게 생각하며 배려 깊은 연애를 하시는 편입니다.",
+    케미형: "함께하는 즐거움, 취향의 조화, 특별한 '케미'를 중시하는 스타일입니다."
+  };
+
+  const matches = {
+    소통형: "감성형과 최고의 시너지를 냅니다. 서로 마음을 열고 안정적인 관계를 만들어요.",
+    감성형: "소통형 또는 관찰형과 잘 맞아요. 감정을 이해하고 다정하게 연결되는 관계!",
+    관찰형: "감성형이나 케미형과 좋은 궁합. 차분함과 활발함이 적절히 어우러져요.",
+    케미형: "소통형이나 관찰형과 조화가 좋아요. 재미와 안정의 균형이 딱 맞습니다."
+  };
+
+  const [step, setStep] = useState(0);
+  const [answers, setAnswers] = useState([]);
+
+  const handleSelect = (value) => {
+    setAnswers([...answers, value]);
+    setStep(step + 1);
+  };
+
+  const getResult = () => {
+    const count = {};
+    answers.forEach((v) => (count[v] = (count[v] || 0) + 1));
+    return Object.keys(count).reduce((a, b) => (count[a] > count[b] ? a : b));
+  };
+
+  if (step >= questions.length) {
+    const result = getResult();
+
+    return (
+      <div className="p-6 max-w-lg mx-auto text-center space-y-6">
+        <motion.h1 initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="text-3xl font-bold">
+          연애 스타일 결과
+        </motion.h1>
+
+        <motion.div initial={{ scale: 0.8 }} animate={{ scale: 1 }} className="text-xl font-semibold">
+          💖 {result}
+        </motion.div>
+
+        <p>{descriptions[result]}</p>
+
+        <h2 className="text-2xl font-bold mt-6">가장 잘 맞는 스타일</h2>
+        <p>{matches[result]}</p>
+
+        <Button className="mt-6" onClick={() => { setStep(0); setAnswers([]); }}>
+          다시 하기
+        </Button>
+      </div>
+    );
+  }
+
+  return (
+    <div className="p-6 max-w-lg mx-auto space-y-4">
+      <motion.h1 initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="text-2xl font-bold text-center">
+        연애 스타일 테스트
+      </motion.h1>
+
+      <Card className="p-4">
+        <CardContent>
+          <div className="text-xl font-semibold mb-4">Q{step + 1}. {questions[step].q}</div>
+
+          <div className="space-y-3">
+            {questions[step].options.map((opt, idx) => (
+              <Button
+                key={idx}
+                className="w-full p-3"
+                variant="secondary"
+                onClick={() => handleSelect(opt.value)}
+              >
+                {opt.text}
+              </Button>
+            ))}
+          </div>
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
